@@ -30,6 +30,7 @@ interface Config {
   pipelineSteps: string[];
   webpQuality: number;
   watch: boolean;
+  timeoutMs: number;
 }
 
 function parseArgs(): Config {
@@ -51,6 +52,7 @@ function parseArgs(): Config {
     pipelineSteps: DEFAULT_PIPELINE_STEPS,
     webpQuality: parseInt(process.env.OUTPUT_WEBP_QUALITY!),
     watch,
+    timeoutMs: parseInt(process.env.KOHARU_TIMEOUT_MS! || String(30 * 60 * 1000))
   };
 }
 
@@ -303,7 +305,7 @@ async function translateChapter(
 
     if (onPipelineStarted) await onPipelineStarted(operationId);
 
-    await client.waitForOperation(operationId);
+    await client.waitForOperation(operationId, config.timeoutMs);
     console.log('    Pipeline completed');
 
     const { buffer: exportBuffer, contentType } = await client.exportRendered();

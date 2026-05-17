@@ -114,7 +114,7 @@ export class KoharuClient {
     return data.operationId;
   }
 
-  async waitForOperation(operationId: string, timeoutMs = 30 * 60 * 1000): Promise<void> {
+  async waitForOperation(operationId: string, timeoutMs: number): Promise<void> {
     const start = Date.now();
     let everSeen = false;
 

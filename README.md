@@ -75,6 +75,7 @@ cp .env.example .env
 | `KOHARU_READING_ORDER` | 읽기 방향 (`ltr`/`rtl`) | `rtl` |
 | `WATCH_INPUT_DIR` | input 디렉터리 모니터링 여부 (`true`/`false`) | `false` |
 | `OUTPUT_WEBP_QUALITY` | WebP 변환 품질 (1-100) | `80` |
+| `KOHARU_TIMEOUT_MS` | Koharu 번역 파이프라인 대기시간 (밀리초) | `1800000` |
 | `INPUT_DIR` | input 디렉터리 | `./input` |
 | `OUTPUT_DIR` | output 디렉터리 | `./output` |
 
