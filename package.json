@@ -1,0 +1,31 @@
+{
+  "name": "koharu-auto-translator",
+  "version": "1.0.0",
+  "description": "Automated manga translation using Koharu API",
+  "license": "ISC",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "translate": "tsx src/index.ts",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "chokidar": "^5.0.0",
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "^0.45.2",
+    "postgres": "^3.4.9",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.6",
+    "@types/node": "^25.8.0",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
