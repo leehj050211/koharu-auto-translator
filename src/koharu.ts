@@ -11,6 +11,31 @@ export interface PipelineConfig {
   readingOrder: string;
 }
 
+export interface KoharuConfig {
+  pipeline: {
+    detector: string;
+    font_detector: string;
+    segmenter: string;
+    bubble_segmenter: string;
+    ocr: string;
+    translator: string;
+    inpainter: string;
+    renderer: string;
+  };
+}
+
+// Pipeline 실행 순서 (detector → segmenter → bubble_segmenter → font_detector → ocr → translator → inpainter → renderer)
+const PIPELINE_STEP_KEYS: (keyof KoharuConfig['pipeline'])[] = [
+  'detector',
+  'segmenter',
+  'bubble_segmenter',
+  'font_detector',
+  'ocr',
+  'translator',
+  'inpainter',
+  'renderer',
+];
+
 export class KoharuClient {
   private baseUrl: string;
 
@@ -30,6 +55,22 @@ export class KoharuClient {
       await sleep(POLL_INTERVAL);
     }
     throw new Error('Koharu server not ready after waiting');
+  }
+
+  async getConfig(): Promise<KoharuConfig> {
+    const res = await fetch(`${this.baseUrl}/api/v1/config`);
+    if (!res.ok) throw new Error(`Get config failed: ${res.status} ${await res.text()}`);
+    return (await res.json()) as KoharuConfig;
+  }
+
+  /**
+   * /api/v1/config 의 pipeline 설정을 실행 순서에 맞춰 steps 배열로 변환한다.
+   */
+  async getPipelineSteps(): Promise<string[]> {
+    const config = await this.getConfig();
+    return PIPELINE_STEP_KEYS
+      .map(key => config.pipeline?.[key])
+      .filter((v): v is string => typeof v === 'string' && v.length > 0);
   }
 
   async createProject(name: string): Promise<string> {

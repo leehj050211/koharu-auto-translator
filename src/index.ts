@@ -6,17 +6,6 @@ import { extractCbz, buildCbz, extractImagesFromZip, optimizeImages } from './cb
 import { KoharuClient } from './koharu.js';
 import { Database } from './db.js';
 
-const DEFAULT_PIPELINE_STEPS = [
-  'pp-doclayout-v3',
-  'comic-text-detector-seg',
-  'speech-bubble-segmentation',
-  'yuzumarker-font-detection',
-  'paddle-ocr-vl-1.5',
-  'llm',
-  'lama-manga',
-  'koharu-renderer',
-];
-
 interface Config {
   inputDir: string;
   outputDir: string;
@@ -49,7 +38,7 @@ function parseArgs(): Config {
     systemPrompt: process.env.KOHARU_SYSTEM_PROMPT!,
     defaultFont: process.env.KOHARU_DEFAULT_FONT!,
     readingOrder: process.env.KOHARU_READING_ORDER!,
-    pipelineSteps: DEFAULT_PIPELINE_STEPS,
+    pipelineSteps: [],
     webpQuality: parseInt(process.env.OUTPUT_WEBP_QUALITY!),
     watch,
     timeoutMs: parseInt(process.env.KOHARU_TIMEOUT_MS! || String(30 * 60 * 1000))
@@ -84,6 +73,10 @@ async function main() {
   console.log('Waiting for Koharu server...');
   await client.waitForBootstrap();
   console.log('Koharu server ready.');
+
+  console.log('Loading pipeline config from Koharu server...');
+  config.pipelineSteps = await client.getPipelineSteps();
+  console.log(`Pipeline steps: ${config.pipelineSteps.join(' → ')}`);
 
   console.log('Loading LLM model...');
   await client.loadLlm(config.modelId, config.providerId);
